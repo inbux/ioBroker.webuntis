@@ -263,6 +263,13 @@ class Webuntis extends utils.Adapter {
         await this.setStateAsync("info.connection", true, true);
         this.timetableDate = new Date(); //info timetbale is for today
 
+        try {
+          const weeklyTimetable: any[] = await (untis as any).getOwnTimetableForWeek(this.timetableDate, 1);
+          await this.setWeeklyTeacherData(weeklyTimetable, this.timetableDate);
+        } catch (error) {
+          this.log.warn("Cannot read weekly timetable with teachers: " + error);
+        }
+
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 3);
 
@@ -486,6 +493,65 @@ class Webuntis extends utils.Adapter {
   }
   // ----------------------------------------------------------------------------
   //Function for Timetable
+  private async setWeeklyTeacherData(weeklyTimetable: any[], timetableStart: Date): Promise<void> {
+    const byDay = new Map<string, any[]>();
+
+    for (const entry of Array.isArray(weeklyTimetable) ? weeklyTimetable : []) {
+      const key = String(entry.date);
+      if (!byDay.has(key)) byDay.set(key, []);
+      byDay.get(key)!.push(entry);
+    }
+
+    for (const entries of byDay.values()) entries.sort((a, b) => a.startTime - b.startTime);
+
+    for (let dayindex = 0; dayindex < this.numberOfDays; dayindex++) {
+      const day = new Date(timetableStart);
+      day.setDate(day.getDate() + dayindex);
+      const dateKey =
+        String(day.getFullYear()) +
+        String(day.getMonth() + 1).padStart(2, "0") +
+        String(day.getDate()).padStart(2, "0");
+      const entries = byDay.get(dateKey) || [];
+
+      for (let index = 0; index < entries.length; index++) {
+        const teachers = Array.isArray(entries[index].teachers) ? entries[index].teachers : [];
+        const teacher = teachers[0];
+        if (!teacher) continue;
+
+        const element = teacher.element || {};
+        const shortName = element.name || "";
+        const teacherId = teacher.id ?? element.id ?? null;
+        const path = dayindex + "." + index;
+
+        await this.setObjectNotExistsAsync(path + ".teacher", {
+          type: "state",
+          common: {
+            name: "teacher",
+            role: "value",
+            type: "string",
+            write: false,
+            read: true,
+          },
+          native: {},
+        });
+        await this.setStateAsync(path + ".teacher", shortName, true);
+
+        await this.setObjectNotExistsAsync(path + ".teacherId", {
+          type: "state",
+          common: {
+            name: "teacherId",
+            role: "value",
+            type: "number",
+            write: false,
+            read: true,
+          },
+          native: {},
+        });
+        if (teacherId !== null) await this.setStateAsync(path + ".teacherId", teacherId, true);
+      }
+    }
+  }
+
   async setTimeTable(timetable: Lesson[], timetableDate: Date, dayindex: number, anonymous = true): Promise<void> {
     //Info from this date is the timetable
     await this.setObjectNotExistsAsync(dayindex + ".timetable-date", {

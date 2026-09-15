@@ -1,6 +1,6 @@
 {
   "name": "iobroker.webuntis",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Adapter to get data from WebUntis",
   "author": {
     "name": "Newan",

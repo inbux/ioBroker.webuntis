@@ -41,6 +41,15 @@ Weiterhin wird auch der Unterrichtsname in Langform gespeichert.
 
 ![image](/readme/img/WebuntisStates.png)
 
+## Lehrer-Kürzel im persönlichen Stundenplan
+
+Der persönliche Wochenstundenplan wird zusätzlich über den WebUntis-Webclient-Endpunkt mit `formatId=1` abgefragt. Dadurch werden die Lehrer-Kürzel je Unterrichtsstunde verfügbar.
+
+- `teacher` enthält das WebUntis-Lehrer-Kürzel, zum Beispiel `Hw` oder `Kroe`.
+- `teacherId` enthält die zugehörige WebUntis-Lehrer-ID.
+- Die Daten werden unter den jeweiligen Tages-/Stundenobjekten abgelegt.
+- WebUntis liefert für diesen Zugang keine Klarnamen, sondern nur Kürzel. `getTeachers()` liefert keine verwertbare Lehrerliste.
+
 ## Script zur Erzeugung einer Tabelle in JSON
 
 Zur Darstellung in Vis habe ich ein Script erstellt, dass die Datenpunkte in einer Tabelle zusammen stellt. Die Daten werden als JSON erzeugt und können direkt mit der JSON Tabelle aus den Material Design Widget verwendet werden. Da ich zwei schulpflichtige Kinder habe, werden zwei Instanzen von webuntis ausgewertet (kann aber im Script leicht konfiguriert werden) [zum Script...](/ScriptTableJSON/CreateTableJSON.js)
@@ -54,6 +63,11 @@ Das Script ist ansonsten recht einfach aufgebaut und funktioniert auch mit den S
 ## Installation
 
 Diese Version muss über die "Katze" installiert werden und ersetzt den Standardadapter, falls installiert.
+
+### 0.3.5
+
+- Lehrer-Kürzel und Lehrer-IDs aus dem persönlichen WebUntis-Wochenstundenplan ergänzt.
+- README um die neuen Datenpunkte und die Einschränkung auf Kürzel erweitert.
 
 <!--
     Placeholder for the next version (at the beginning of the line):
